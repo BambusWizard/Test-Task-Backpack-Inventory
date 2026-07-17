@@ -1,4 +1,5 @@
-using System.Collections;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Game.Items;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -21,30 +22,28 @@ namespace Game.Networking
             var itemActionString = isAdded ? "Added" : "Removed";
             var itemDataString = $"{itemActionString} {itemData.guid} ({itemData.name})";
 
-            StartCoroutine(Request(itemDataString));
+            Request(itemDataString, destroyCancellationToken).Forget();
         }
 
-        private static IEnumerator Request(string data)
+        private static async UniTaskVoid Request(string data, CancellationToken cancellationToken)
         {
             var form = new WWWForm();
             form.AddField("ItemData", data);
 
-            using (var request = UnityWebRequest.Post(NetworkSecrets.Url, form))
+            using var request = UnityWebRequest.Post(NetworkSecrets.Url, form);
+            request.SetRequestHeader("Authorization", $"Bearer {NetworkSecrets.Token}");
+
+            if (!NetworkingEnabled)
             {
-                request.SetRequestHeader("Authorization", $"Bearer {NetworkSecrets.Token}");
-
-                if (!NetworkingEnabled)
-                {
-                    Debug.Log($"[InventoryNetworkService] Networking disabled - would have sent: {data}");
-                    yield break;
-                }
-
-                yield return request.SendWebRequest();
-
-                Debug.Log(request.result != UnityWebRequest.Result.Success
-                    ? request.error
-                    : request.downloadHandler.text);
+                Debug.Log($"[InventoryNetworkService] Networking disabled - would have sent: {data}");
+                return;
             }
+
+            await request.SendWebRequest().WithCancellation(cancellationToken);
+
+            Debug.Log(request.result != UnityWebRequest.Result.Success
+                ? request.error
+                : request.downloadHandler.text);
         }
     }
 }
