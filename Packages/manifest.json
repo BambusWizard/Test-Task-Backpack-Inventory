@@ -4,11 +4,13 @@
       "name": "package.openupm.com",
       "url": "https://package.openupm.com",
       "scopes": [
+        "com.cysharp.unitask",
         "com.svermeulen.extenject"
       ]
     }
   ],
   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
     "com.svermeulen.extenject": "9.2.0-stcf3",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.cinemachine": "2.10.5",

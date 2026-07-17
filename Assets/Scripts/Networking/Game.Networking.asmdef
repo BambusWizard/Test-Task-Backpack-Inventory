@@ -2,7 +2,8 @@
     "name": "Game.Networking",
     "rootNamespace": "",
     "references": [
-        "Game.Items"
+        "Game.Items",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
